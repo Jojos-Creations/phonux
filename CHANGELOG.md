@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+`phonux build` now uses `cross-spawn` 7.1.2 in place of 7.0.6, which carried a Windows command-injection advisory (GHSA-ghv9-86vm-4v8m,
+batch files started with unescaped arguments). No API, setting or saved-file change.
+
 ## 0.2.1
 
 A performance fix; no API, setting or saved-file change. The row no longer reads the computed style of its root on every layout
