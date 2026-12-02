@@ -35,6 +35,12 @@ export function rowClip(windowWidth: number, gap: number): string {
   return `polygon(${-gap}px -100000px, ${windowWidth + gap}px -100000px, ${windowWidth + gap}px 100000px, ${-gap}px 100000px)`;
 }
 
+/** Only an animation puts a `translate` on the row root (its slots carry their own), so a computed-style read, which forces a style recalc, is needed only while one exists. @internal */
+export function mayBeGliding(root: HTMLElement): boolean {
+  if (typeof root.getAnimations === 'function') return root.getAnimations().length > 0;
+  return typeof root.animate === 'function';
+}
+
 /**
  * Where `root` is laid out now and, when it moved from `last` with the room unchanged, glides it there from where it was drawn.
  * A clip that narrows glides too, from where it is drawn, so a slot still sliding into place is never cut on the way. A change of
@@ -43,7 +49,7 @@ export function rowClip(windowWidth: number, gap: number): string {
  */
 export function recentreRow(root: HTMLElement, win: HTMLElement | null, last: RowPlace | null, now: { windowWidth: number; room: number }, reach: number, slide: SlideTuning, still: boolean): RowPlace {
   const view = root.ownerDocument.defaultView;
-  const drawnShift = view === null ? 0 : translateXOf(view.getComputedStyle(root).translate);
+  const drawnShift = view === null || !mayBeGliding(root) ? 0 : translateXOf(view.getComputedStyle(root).translate);
   // Measured in the row's scroller, so a scroller that moves (a side by side cell placed again) carries the row with it at once.
   const scroller = root.closest(`[${ROW_SCROLLER_ATTRIBUTE}]`);
   const box = scroller?.getBoundingClientRect();

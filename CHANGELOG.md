@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+A performance fix; no API, setting or saved-file change. The row no longer reads the computed style of its root on every layout
+effect: it reads it only while an animation could be drawing a `translate` there, which skips a forced style recalculation per
+effect. In a jsdom test of a phone Spaces sheet this brought a 249 s run back to 173 s, the time 0.2.0-rc.8 took (167 s).
+
 ## 0.2.0
 
 The release audit report for this version, with the findings fixed and the ones still open, is [docs/audits/0.2.0.md](docs/audits/0.2.0.md).
